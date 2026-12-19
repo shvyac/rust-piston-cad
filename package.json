@@ -1,0 +1,20 @@
+{
+  "name": "piston-cad",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config web/vite.config.ts --host 127.0.0.1 --port 4173",
+    "build": "vite build --config web/vite.config.ts",
+    "preview": "vite preview --config web/vite.config.ts --host 127.0.0.1 --port 4173",
+    "build:wasm": "wasm-pack build crates/piston-cad-core --target web --release --out-dir ../../web/src/wasm --out-name piston_cad_core && rm -f web/src/wasm/.gitignore"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  }
+}

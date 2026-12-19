@@ -1,0 +1,7 @@
+/target/
+/node_modules/
+/dist/
+/web/node_modules/
+*.log
+.DS_Store
+Cargo.lock.bak

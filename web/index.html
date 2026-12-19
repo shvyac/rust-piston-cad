@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Piston CAD</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="mark"></span>
+          <div>
+            <strong id="app-title">Piston CAD</strong>
+            <small id="app-sub">Parametric CSG · Rust/WASM</small>
+          </div>
+        </div>
+        <label class="field">
+          <span id="lbl-preset">Preset</span>
+          <select id="preset"></select>
+        </label>
+        <div class="top-actions">
+          <button id="btn-rebuild" type="button">Rebuild</button>
+          <button id="btn-stl" type="button">STL</button>
+          <button id="btn-obj" type="button">OBJ</button>
+          <button id="btn-json" type="button">MBD JSON</button>
+          <button id="btn-reset" type="button">Reset view</button>
+          <button id="btn-lang" type="button">日本語</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="left">
+          <div class="tabs">
+            <button id="tab-params" class="tab active" type="button">Parameters</button>
+            <button id="tab-code" class="tab" type="button">Code</button>
+          </div>
+
+          <section id="pane-params" class="pane">
+            <div id="param-list" class="param-list"></div>
+            <label class="field material">
+              <span id="lbl-material">Material</span>
+              <select id="material"></select>
+            </label>
+            <p id="param-note" class="note"></p>
+          </section>
+
+          <section id="pane-code" class="pane hidden">
+            <div class="editor-toolbar">
+              <label class="check">
+                <input id="auto-rebuild" type="checkbox" checked />
+                <span id="lbl-auto">Auto-rebuild</span>
+              </label>
+              <span id="editor-status" class="status">Ready</span>
+            </div>
+            <div class="editor">
+              <pre id="gutter" aria-hidden="true"></pre>
+              <textarea id="source" spellcheck="false"></textarea>
+            </div>
+            <div id="error-box" class="error hidden"></div>
+          </section>
+        </aside>
+
+        <section class="right">
+          <div class="view-toolbar">
+            <div class="btn-row" id="view-presets">
+              <button data-view="iso" type="button">Iso</button>
+              <button data-view="front" type="button">Front</button>
+              <button data-view="side" type="button">Side</button>
+              <button data-view="top" type="button">Top</button>
+              <button data-view="bottom" type="button">Bottom</button>
+            </div>
+            <div class="btn-row" id="shade-modes">
+              <button data-shade="solid" class="active" type="button">Solid</button>
+              <button data-shade="wire" type="button">Wire</button>
+              <button data-shade="both" type="button">Solid+Wire</button>
+              <button data-shade="xray" type="button">X-Ray</button>
+            </div>
+            <div class="clip">
+              <span id="lbl-clip">Section</span>
+              <div class="btn-row" id="clip-axes">
+                <button data-axis="off" class="active" type="button">Off</button>
+                <button data-axis="x" type="button">X</button>
+                <button data-axis="y" type="button">Y</button>
+                <button data-axis="z" type="button">Z</button>
+              </div>
+              <input id="clip-slider" type="range" min="0" max="1000" value="500" />
+            </div>
+          </div>
+          <div id="viewport" class="viewport"></div>
+          <aside id="hud" class="hud"></aside>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

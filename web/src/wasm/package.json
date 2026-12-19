@@ -1,0 +1,17 @@
+{
+  "name": "piston-cad-core",
+  "type": "module",
+  "description": "OpenSCAD-inspired parametric CAD core for piston modeling, compiled to WASM",
+  "version": "0.1.0",
+  "license": "MIT",
+  "files": [
+    "piston_cad_core_bg.wasm",
+    "piston_cad_core.js",
+    "piston_cad_core.d.ts"
+  ],
+  "main": "piston_cad_core.js",
+  "types": "piston_cad_core.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

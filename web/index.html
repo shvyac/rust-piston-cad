@@ -26,6 +26,12 @@
           <button id="btn-stl" type="button">STL</button>
           <button id="btn-obj" type="button">OBJ</button>
           <button id="btn-json" type="button">MBD JSON</button>
+          <button id="btn-send-mesher" type="button">Send to Mesher</button>
+          <label class="check top-check">
+            <input id="auto-sync" type="checkbox" checked />
+            <span id="lbl-auto-sync">Auto-sync</span>
+          </label>
+          <a id="link-mesher" class="mesher-link" href="../piston-mesher/" target="_blank" rel="noopener">Mesher ↗</a>
           <button id="btn-reset" type="button">Reset view</button>
           <button id="btn-lang" type="button">日本語</button>
         </div>
@@ -90,6 +96,7 @@
             </div>
           </div>
           <div id="viewport" class="viewport"></div>
+          <div id="sync-status" class="sync-status" aria-live="polite"></div>
           <aside id="hud" class="hud"></aside>
         </section>
       </main>

@@ -42,8 +42,21 @@ button.active, .tab.active { background: #2a3544; border-color: var(--accent); c
 .field select, .material select {
   background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 220px;
 }
-.top-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.top-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 #btn-rebuild { background: #3a2d1c; border-color: var(--accent); }
+#btn-send-mesher { background: #1c3140; border-color: var(--accent-2); }
+.top-check { white-space: nowrap; }
+.mesher-link {
+  color: var(--accent-2); font-size: 12px; text-decoration: none; padding: 4px 2px;
+}
+.mesher-link:hover { text-decoration: underline; }
+.sync-status {
+  position: absolute; left: 12px; bottom: 12px;
+  color: var(--ok); font-size: 12px; white-space: nowrap;
+  background: rgba(16, 20, 26, 0.88); border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 10px; pointer-events: none;
+}
+.sync-status:empty { display: none; }
 
 .workspace { display: grid; grid-template-columns: 380px 1fr; min-height: 0; }
 .left { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--panel); }

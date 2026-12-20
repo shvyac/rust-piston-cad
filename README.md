@@ -4,6 +4,8 @@ OpenSCAD-style parametric CAD for internal-combustion engine pistons and general
 
 The geometry kernel is Rust, compiled to WebAssembly. The browser UI evaluates an OpenSCAD-inspired script, builds a watertight solid, and reports mass properties for MBD/CAE handoff.
 
+When this app and [rust-piston-mesher](https://github.com/shvyac/rust-piston-mesher) are served from the same origin, **Send to Mesher** and **Auto-sync** write the current watertight STL into IndexedDB `cae-suite-sync-v1` / `handoff` / `cad-to-mesher` and notify Mesher on BroadcastChannel `cae-suite-sync-v1`.
+
 ## System Architecture
 
 ![Rust CAE/MBD Whole-System Architecture](docs/figures/whole_system_architecture.svg)

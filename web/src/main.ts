@@ -1,5 +1,11 @@
 import init, { CadEngine } from "./wasm/piston_cad_core.js";
 import wasmUrl from "./wasm/piston_cad_core_bg.wasm?url";
+import {
+  AUTO_SYNC_DEBOUNCE_MS,
+  MesherSync,
+  readAutoSyncPreference,
+  writeAutoSyncPreference,
+} from "./mesher-sync";
 import { Viewport, type ClipAxis, type ShadeMode, type ViewName } from "./viewport";
 
 type Lang = "en" | "ja";
@@ -84,6 +90,11 @@ const TEXT = {
     tight: "Watertight",
     yes: "yes",
     no: "no",
+    sendMesher: "Send to Mesher",
+    autoSync: "Auto-sync",
+    mesherLink: "Mesher ↗",
+    synced: "Synced to Mesher",
+    syncUnavailable: "Mesher sync unavailable",
   },
   ja: {
     title: "ピストン CAD",
@@ -108,6 +119,11 @@ const TEXT = {
     tight: "水密",
     yes: "はい",
     no: "いいえ",
+    sendMesher: "メッシャーへ送信",
+    autoSync: "自動同期",
+    mesherLink: "メッシャー ↗",
+    synced: "メッシャーへ同期済み",
+    syncUnavailable: "メッシャー同期を利用できません",
   },
 };
 
@@ -120,13 +136,18 @@ const paramList = document.querySelector<HTMLElement>("#param-list")!;
 const presetEl = document.querySelector<HTMLSelectElement>("#preset")!;
 const materialEl = document.querySelector<HTMLSelectElement>("#material")!;
 const autoEl = document.querySelector<HTMLInputElement>("#auto-rebuild")!;
+const autoSyncEl = document.querySelector<HTMLInputElement>("#auto-sync")!;
+const syncStatusEl = document.querySelector<HTMLElement>("#sync-status")!;
 const clipSlider = document.querySelector<HTMLInputElement>("#clip-slider")!;
 
 let lang: Lang = "en";
 let engine: CadEngine;
 let viewport: Viewport;
+let mesherSync: MesherSync;
 let lastBuild: BuildPayload | null = null;
 let rebuildTimer = 0;
+let autoSyncTimer = 0;
+let lastSync: { ok: boolean; timestamp?: number } | null = null;
 let clipAxis: ClipAxis = "off";
 let currentPreset = "mbd-86";
 
@@ -146,12 +167,16 @@ function applyLang(): void {
   document.querySelector("#lbl-material")!.textContent = s.material;
   document.querySelector("#lbl-auto")!.textContent = s.auto;
   document.querySelector("#lbl-clip")!.textContent = s.clip;
+  document.querySelector("#btn-send-mesher")!.textContent = s.sendMesher;
+  document.querySelector("#lbl-auto-sync")!.textContent = s.autoSync;
+  document.querySelector("#link-mesher")!.textContent = s.mesherLink;
   document.querySelector("#btn-lang")!.textContent = lang === "en" ? "日本語" : "English";
   renderParams();
   renderMaterials();
   renderPresets();
   updateNote();
   if (lastBuild) renderHud(lastBuild);
+  if (lastSync) showSyncStatus(lastSync.ok, lastSync.timestamp);
 }
 
 function renderPresets(): void {
@@ -319,6 +344,50 @@ function rebuild(): void {
   viewport.setMesh(engine.positions(), engine.indices(), engine.normals());
   renderHud(build);
   renderParams();
+  scheduleAutoSync();
+}
+
+function formatClock(ts: number): string {
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  const ss = String(d.getSeconds()).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+
+function showSyncStatus(ok: boolean, timestamp?: number): void {
+  lastSync = { ok, timestamp };
+  if (ok && timestamp != null) {
+    syncStatusEl.textContent = `${t().synced} (${formatClock(timestamp)})`;
+    syncStatusEl.style.color = "";
+    return;
+  }
+  syncStatusEl.textContent = t().syncUnavailable;
+  syncStatusEl.style.color = "#e07a6a";
+}
+
+function currentStlBytes(): Uint8Array | null {
+  if (!lastBuild?.ok) return null;
+  try {
+    const stl = engine.export_stl();
+    return stl.byteLength > 0 ? stl : null;
+  } catch {
+    return null;
+  }
+}
+
+async function sendToMesher(): Promise<void> {
+  window.clearTimeout(autoSyncTimer);
+  const record = await mesherSync.pushLatest();
+  showSyncStatus(record != null, record?.timestamp);
+}
+
+function scheduleAutoSync(): void {
+  if (!autoSyncEl.checked) return;
+  window.clearTimeout(autoSyncTimer);
+  autoSyncTimer = window.setTimeout(() => {
+    void sendToMesher();
+  }, AUTO_SYNC_DEBOUNCE_MS);
 }
 
 function scheduleRebuild(): void {
@@ -367,6 +436,14 @@ function bindUi(): void {
   });
   document.querySelector("#btn-json")!.addEventListener("click", () => {
     download("piston-mbd.json", engine.export_mbd_json(), "application/json");
+  });
+  document.querySelector("#btn-send-mesher")!.addEventListener("click", () => {
+    void sendToMesher();
+  });
+  autoSyncEl.addEventListener("change", () => {
+    writeAutoSyncPreference(autoSyncEl.checked);
+    if (autoSyncEl.checked) scheduleAutoSync();
+    else window.clearTimeout(autoSyncTimer);
   });
   presetEl.addEventListener("change", () => {
     currentPreset = presetEl.value;
@@ -418,8 +495,11 @@ async function boot(): Promise<void> {
   await init({ module_or_path: wasmUrl });
   engine = new CadEngine();
   viewport = new Viewport(document.querySelector("#viewport")!);
+  mesherSync = new MesherSync(currentStlBytes);
+  await mesherSync.start();
   currentPreset = "mbd-86";
   sourceEl.value = CadEngine.preset_script(currentPreset);
+  autoSyncEl.checked = readAutoSyncPreference();
   syncGutter();
   bindUi();
   applyLang();
